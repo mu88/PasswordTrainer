@@ -30,6 +30,8 @@ internal sealed class AesGcmSecretsEncryption : ISecretsEncryption
                 Convert.ToBase64String(ciphertext),
                 Convert.ToBase64String(tag)));
         }
+
+        // Stryker disable once Block : clearing internal key and plaintext arrays is security hygiene; not observable from outside the method
         finally
         {
             // Stryker disable once Statement : clearing derived key is security hygiene; not observable from outside the method
@@ -68,6 +70,8 @@ internal sealed class AesGcmSecretsEncryption : ISecretsEncryption
         {
             throw new CryptographicException("Failed to decrypt payload", ex);
         }
+
+        // Stryker disable once Block : clearing internal key and plaintext arrays is security hygiene; not observable from outside the method
         finally
         {
             // Stryker disable once Statement : clearing derived key is security hygiene; not observable from outside the method

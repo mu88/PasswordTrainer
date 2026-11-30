@@ -119,7 +119,9 @@ public class AesGcmSecretsEncryptionTests
         var act = () => _sut.Decrypt(TestPepper, notJson);
 
         // Assert
-        act.Should().Throw<CryptographicException>();
+        act.Should().Throw<CryptographicException>()
+            .WithMessage("Failed to decrypt payload")
+            .WithInnerException<JsonException>();
     }
 
     [Test]

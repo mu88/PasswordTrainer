@@ -54,8 +54,40 @@ public class SecretInitializationWorkerTests
 
         // Assert
         _lifetime.Received(1).StopApplication();
+        _console.Received(1).WriteLine();
         await _file.DidNotReceive().WriteAllTextAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
         await _file.DidNotReceive().WriteAllBytesAsync(Arg.Any<string>(), Arg.Any<byte[]>(), Arg.Any<CancellationToken>());
+    }
+
+    [TestCase('c', ConsoleKey.C, false, "c1", TestName = "ExecuteAsync_PlainC_ShouldCompleteInitialization")]
+    [TestCase('\u0001', ConsoleKey.A, true, "1", TestName = "ExecuteAsync_CtrlA_ShouldCompleteInitialization")]
+    public async Task ExecuteAsync_WithNonCancellingKey_ShouldCompleteInitialization(char keyChar, ConsoleKey key, bool control, string expectedPin)
+    {
+        // Arrange
+        var pepper = new byte[32];
+        _file.Exists(Path.Combine(SecretsPath, "pepper_secret")).Returns(true);
+        _file.ReadAllBytesAsync(Path.Combine(SecretsPath, "pepper_secret"), Arg.Any<CancellationToken>()).Returns(pepper);
+        _console.ReadKey(true).Returns(
+            new ConsoleKeyInfo(keyChar, key, shift: false, alt: false, control: control),
+            KeyInfo('1'),
+            Enter());
+        _console.ReadLine().Returns("0");
+        var pinHash = string.Empty;
+        _file.When(file => file.WriteAllTextAsync(
+                Path.Combine(SecretsPath, "app_pin_hash"), Arg.Any<string>(), Arg.Any<CancellationToken>()))
+            .Do(call => pinHash = call.ArgAt<string>(1));
+
+        // Act
+        await _sut.StartAsync(CancellationToken.None);
+        await _sut.ExecuteTask!;
+
+        // Assert
+        pinHash.Should().NotBeNullOrEmpty();
+        Argon2.Verify(pinHash, Encoding.UTF8.GetBytes(expectedPin), pepper).Should().BeTrue();
+        _console.Received(expectedPin.Length).Write("*");
+        _console.Received(1).WriteLine();
+        _console.Received(1).WriteLine("=== Init Complete ===");
+        _lifetime.Received(1).StopApplication();
     }
 
     [Test]
