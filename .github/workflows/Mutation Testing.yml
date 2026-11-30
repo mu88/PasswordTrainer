@@ -31,7 +31,6 @@ jobs:
       - name: Run mutation testing
         run: |
           dotnet tool run dotnet-stryker \
-            --dashboard-api-key "${{ secrets.STRYKER_DASHBOARD_API_KEY }}" \
             --version "${{ github.ref_name }}" \
             --output ${{ runner.temp }}/Stryker/
 

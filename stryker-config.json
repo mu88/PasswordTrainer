@@ -1,17 +1,11 @@
 {
   "stryker-config": {
-    "project": "src/PasswordTrainer/PasswordTrainer.csproj",
-    "test-projects": [
-      "tests/Tests/Tests.csproj"
-    ],
+    "solution": "PasswordTrainer.slnx",
     "reporters": [
       "html",
       "progress",
-      "dashboard"
+      "json"
     ],
-    "project-info": {
-      "name": "github.com/mu88/PasswordTrainer"
-    },
     "mutate": [
       "!**/Program.cs"
     ],
