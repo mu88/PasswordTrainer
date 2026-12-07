@@ -16,12 +16,12 @@
       },
       "FluentAssertions.Web.v8": {
         "type": "Direct",
-        "requested": "[3.0.4, )",
-        "resolved": "3.0.4",
-        "contentHash": "2/VqxMHWN1I28dhiL3w5RpZRMU/8PATU3u8y3iZ569RQdUHbWFjb/stP7MwXG1xWliBy5MW2iX0jiw+865gTGw==",
+        "requested": "[3.0.6, )",
+        "resolved": "3.0.6",
+        "contentHash": "tMplrjQYF1pjbk4Gisuu9cZOQ0eSD8KTfxjvPxQnpQdMZkG/Z4CtS+Kxep6SikEndesge9vk7oe+9MPOWzhokw==",
         "dependencies": {
           "FluentAssertions": "8.0.0",
-          "HttpMessageFormatter": "2.0.9",
+          "HttpMessageFormatter": "2.0.10",
           "Microsoft.AspNetCore.WebUtilities": "2.3.14"
         }
       },
@@ -130,9 +130,9 @@
       },
       "Testcontainers": {
         "type": "Direct",
-        "requested": "[4.16.0, )",
-        "resolved": "4.16.0",
-        "contentHash": "JmMUZk6ZXQovbGQjaMB+YxOR0PbJTdYjOYjRcrm5LrA2dhLVMuCbhVGGunzCGIQfFMUB5Lno2LPOHMMuaGmuIg==",
+        "requested": "[4.17.0, )",
+        "resolved": "4.17.0",
+        "contentHash": "yXAdoZ3dcrg84Iy05X10qRfz8EO35tpSmI1kK91Qe32MNz0DyPuSbiCi33i5AvSbYMET9HxBw32UuHJHSSK49A==",
         "dependencies": {
           "Docker.DotNet.Enhanced": "4.3.3",
           "Docker.DotNet.Enhanced.X509": "4.3.3",
@@ -220,8 +220,8 @@
       },
       "HttpMessageFormatter": {
         "type": "Transitive",
-        "resolved": "2.0.9",
-        "contentHash": "9ZTQqVIu6gPTcuOzcIPCNU2Ze9owpSqaVDWjEXaKgQGc8Ao7gAoCMZXw2irfbJFzmqVJFcYRwayQK6DaBa4ucg==",
+        "resolved": "2.0.10",
+        "contentHash": "1Js+khAahghTaqugWB1jnclgP8nUwGLl5hNjaBWrKCCY4bJGXF4xunN2dxYtqrQCJ3PgKr45bGgqgCZ4G+DC2g==",
         "dependencies": {
           "Microsoft.AspNetCore.WebUtilities": "2.3.14"
         }
