@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [versionize](https://github.com/versionize/versionize) for commit guidelines.
 
+<a name="2.0.1"></a>
+## [2.0.1](https://www.github.com/mu88/PasswordTrainer/releases/tag/2.0.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* resolve Sonar validation and collection regressions ([66db131](https://www.github.com/mu88/PasswordTrainer/commit/66db131e0cb053a34d9046f7dce57e1c5843faf3))
+* update .NET SDK and runtime patches ([b137510](https://www.github.com/mu88/PasswordTrainer/commit/b13751069b0fc49d0f6264f9aa0ac8be77f863d2))
+
+### ✅ Tests
+
+* close password initialization mutation gaps ([7956326](https://www.github.com/mu88/PasswordTrainer/commit/79563268c8f96c1867a0264f2e688cbf3b4bdfe9))
+
+### 🔧 Chores
+
+* **deps:** update all dependencies ([2c68f13](https://www.github.com/mu88/PasswordTrainer/commit/2c68f13cbef8470186603379d84352e2303ae085))
+* **deps:** update all dependencies ([6d4939e](https://www.github.com/mu88/PasswordTrainer/commit/6d4939eeb04b3c7f711ee15412ea3ddd8062ca37))
+* **deps:** update dependency dotnet-sonarscanner to v12.1.0 ([854ad5c](https://www.github.com/mu88/PasswordTrainer/commit/854ad5c8ebda3721de548f6aaae2101446605fd0))
+* **deps:** update mu88/common digest to 64331fc ([e646382](https://www.github.com/mu88/PasswordTrainer/commit/e6463829bf56765fe64dface7a04888e1bc201cb))
+* **deps:** update mu88/common digest to e10a2b4 ([597dead](https://www.github.com/mu88/PasswordTrainer/commit/597deadded36cc1443cc3cbbabafd6426683cc32))
+* **deps:** update Stryker to 5.2.0 ([3e48c98](https://www.github.com/mu88/PasswordTrainer/commit/3e48c984d5c8138c2cc3a1cdbc6db2bed089d202))
+
 <a name="2.0.0"></a>
 ## [2.0.0](https://www.github.com/mu88/PasswordTrainer/releases/tag/2.0.0) (2026-11-26)
 
