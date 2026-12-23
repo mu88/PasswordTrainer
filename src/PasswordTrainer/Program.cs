@@ -5,9 +5,15 @@ using Microsoft.Extensions.Options;
 using mu88.Shared.OpenTelemetry;
 using PasswordTrainer;
 
+if (args.Length > 0 && string.Equals(args[0], "add-password", StringComparison.OrdinalIgnoreCase))
+{
+    Environment.ExitCode = await CliBootstrap.RunAsync(args, CliCommand.AddPassword);
+    return;
+}
+
 if (args.Contains("initialize-secrets", StringComparer.OrdinalIgnoreCase))
 {
-    Environment.ExitCode = await CliBootstrap.RunAsync(args);
+    Environment.ExitCode = await CliBootstrap.RunAsync(args, CliCommand.InitializeSecrets);
     return;
 }
 

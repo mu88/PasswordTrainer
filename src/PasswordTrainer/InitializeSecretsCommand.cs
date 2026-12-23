@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Isopoh.Cryptography.Argon2;
 using Microsoft.Extensions.Options;
 
 namespace PasswordTrainer;
@@ -40,7 +39,7 @@ internal sealed class InitializeSecretsCommand
         }
 
         var pepper = await LoadOrCreatePepperAsync(cancellationToken);
-        var pinHash = HashWithClear(Encoding.UTF8.GetBytes(pin), pepper);
+        var pinHash = SecretHashing.HashWithClear(Encoding.UTF8.GetBytes(pin), pepper);
         await _file.WriteAllTextAsync(_passwordTrainerOptions.GetPinHashFilePath(), pinHash, cancellationToken);
 
         var passwordDict = await ReadPasswordsAsync(pepper, cancellationToken);
@@ -51,20 +50,6 @@ internal sealed class InitializeSecretsCommand
         _console.WriteLine("=== Init Complete ===");
 
         return 0;
-    }
-
-    private static string HashWithClear(byte[] bytes, byte[] pepper)
-    {
-        // Stryker disable once Block : the try/finally wrapper is security hygiene; removing it would skip Array.Clear which is not observable via the return value
-        try
-        {
-            return Argon2.Hash(bytes, pepper);
-        }
-        finally
-        {
-            // Stryker disable once Statement : clearing the passed byte array is security hygiene; not observable from outside the method
-            Array.Clear(bytes, 0, bytes.Length);
-        }
     }
 
     private async Task<byte[]> LoadOrCreatePepperAsync(CancellationToken cancellationToken)
@@ -102,7 +87,7 @@ internal sealed class InitializeSecretsCommand
                 throw new InvalidOperationException("Password must not be empty");
             }
 
-            passwordDict[id] = HashWithClear(Encoding.UTF8.GetBytes(password), pepper);
+            passwordDict[id] = SecretHashing.HashWithClear(Encoding.UTF8.GetBytes(password), pepper);
         }
 
         return passwordDict;

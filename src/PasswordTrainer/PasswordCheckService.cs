@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text;
 using System.Text.Json;
 using Isopoh.Cryptography.Argon2;
 using Microsoft.Extensions.Options;
@@ -41,7 +40,7 @@ internal sealed partial class PasswordCheckService
         try
         {
             var expectedPinHash = await _file.ReadAllTextAsync(_options.Value.GetPinHashFilePath(), cancellationToken);
-            if (!VerifyPin(request.Pin, expectedPinHash, pepper))
+            if (!SecretHashing.VerifyPin(request.Pin, expectedPinHash, pepper))
             {
                 return Results.BadRequest(InvalidCredentials);
             }
@@ -78,22 +77,6 @@ internal sealed partial class PasswordCheckService
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Decryption of secrets failed", SkipEnabledCheck = true)]
     private static partial void LogDecryptionFailure(ILogger logger, Exception exception);
-
-    private static bool VerifyPin(string pin, string expectedHash, byte[] pepper)
-    {
-        var pinBytes = Encoding.UTF8.GetBytes(pin);
-        try
-        {
-            return Argon2.Verify(expectedHash, pinBytes, pepper);
-        }
-
-        // Stryker disable once Block : removing the finally block skips Array.Clear; this security hygiene is not observable from outside the method
-        finally
-        {
-            // Stryker disable once Statement : clearing local byte arrays is security hygiene; not observable from outside the method
-            Array.Clear(pinBytes, 0, pinBytes.Length);
-        }
-    }
 
     private static bool VerifyPassword(string passwordBase64, string expectedHash, byte[] pepper)
     {

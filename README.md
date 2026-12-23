@@ -91,6 +91,26 @@ docker run --rm -p 8080:8080 \
 
 The web UI will be available at [http://localhost:8080](http://localhost:8080).
 
+### Add a Password to an Existing Store
+
+Stop the web server and any other command using the store before running `add-password` in an interactive terminal. The CLI user needs read/write access to the data directory and read access to the secrets directory. Run it as the same user as the web server; for Docker, use the same image and user, including any `--user` override. Restart the web server after the command exits. A nonzero exit code indicates failure or cancellation.
+
+A write failure can leave the store unreadable, requiring it to be initialized again.
+
+```sh
+Trainer__DataPath="$(pwd)/data" Trainer__SecretsPath="$(pwd)/secrets" \
+  dotnet run --project src/PasswordTrainer -- add-password
+```
+
+```sh
+docker run --rm -it \
+  -v "$(pwd)/data:/data" \
+  -v "$(pwd)/secrets:/secrets:ro" \
+  -e Trainer__DataPath=/data \
+  -e Trainer__SecretsPath=/secrets \
+  ghcr.io/mu88/passwordtrainer:latest-chiseled add-password
+```
+
 ### Configuration
 
 PasswordTrainer uses the [Options pattern](src/PasswordTrainer/PasswordTrainerOptions.cs) for configuration. The following environment variables (or appsettings) are required:
