@@ -8,61 +8,49 @@ using Microsoft.Extensions.Options;
 
 namespace PasswordTrainer;
 
-internal sealed class SecretInitializationWorker : BackgroundService
+internal sealed class InitializeSecretsCommand
 {
-    private readonly IHostApplicationLifetime _hostApplicationLifetime;
     private readonly PasswordTrainerOptions _passwordTrainerOptions;
     private readonly IConsole _console;
     private readonly IFile _file;
     private readonly ISecretsEncryption _secretsEncryption;
 
-    public SecretInitializationWorker(
+    public InitializeSecretsCommand(
         IOptions<PasswordTrainerOptions> options,
-        IHostApplicationLifetime hostApplicationLifetime,
         IConsole console,
         IFile file,
         ISecretsEncryption secretsEncryption)
     {
-        _hostApplicationLifetime = hostApplicationLifetime;
         _passwordTrainerOptions = options.Value;
         _console = console;
         _file = file;
         _secretsEncryption = secretsEncryption;
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    public async Task<int> ExecuteAsync(CancellationToken cancellationToken)
     {
         _console.WriteLine("=== PasswordTrainer Init Mode ===");
 
         _console.Write("Enter new App-PIN: ");
-        var pin = ReadSecretFromConsole();
-        if (pin is null)
-        {
-            _hostApplicationLifetime.StopApplication();
-            return;
-        }
+        var pin = await SecretConsole.ReadAsync(_console, cancellationToken);
 
         if (string.IsNullOrWhiteSpace(pin))
         {
             throw new InvalidOperationException("App PIN must not be empty");
         }
 
-        var pepper = await LoadOrCreatePepperAsync(stoppingToken);
+        var pepper = await LoadOrCreatePepperAsync(cancellationToken);
         var pinHash = HashWithClear(Encoding.UTF8.GetBytes(pin), pepper);
-        await _file.WriteAllTextAsync(_passwordTrainerOptions.GetPinHashFilePath(), pinHash, stoppingToken);
+        await _file.WriteAllTextAsync(_passwordTrainerOptions.GetPinHashFilePath(), pinHash, cancellationToken);
 
-        var passwordDict = ReadPasswords(pepper);
-        if (passwordDict is null)
-        {
-            return;
-        }
+        var passwordDict = await ReadPasswordsAsync(pepper, cancellationToken);
 
         var encrypted = _secretsEncryption.Encrypt(pepper, JsonSerializer.Serialize(passwordDict));
-        await _file.WriteAllTextAsync(_passwordTrainerOptions.GetSecretsFilePath(), encrypted, stoppingToken);
+        await _file.WriteAllTextAsync(_passwordTrainerOptions.GetSecretsFilePath(), encrypted, cancellationToken);
 
         _console.WriteLine("=== Init Complete ===");
 
-        _hostApplicationLifetime.StopApplication();
+        return 0;
     }
 
     private static string HashWithClear(byte[] bytes, byte[] pepper)
@@ -93,11 +81,11 @@ internal sealed class SecretInitializationWorker : BackgroundService
     }
 
     [SuppressMessage("Design", "MA0076:Do not use implicit culture-sensitive ToString in interpolated strings", Justification = "Sequential display index – culture-invariant formatting not required")]
-    private Dictionary<string, string>? ReadPasswords(byte[] pepper)
+    private async Task<Dictionary<string, string>> ReadPasswordsAsync(byte[] pepper, CancellationToken cancellationToken)
     {
         var passwordDict = new Dictionary<string, string>(StringComparer.Ordinal);
         _console.Write("How many passwords? ");
-        if (!int.TryParse(_console.ReadLine(), CultureInfo.InvariantCulture, out var count))
+        if (!int.TryParse(await ReadLineAsync(cancellationToken), CultureInfo.InvariantCulture, out var count))
         {
             throw new InvalidOperationException("Please enter a valid number.");
         }
@@ -105,14 +93,9 @@ internal sealed class SecretInitializationWorker : BackgroundService
         for (var i = 0; i < count; ++i)
         {
             _console.Write($"ID #{i + 1}: ");
-            var id = _console.ReadLine() ?? throw new InvalidOperationException("ID must not be empty");
+            var id = await ReadLineAsync(cancellationToken) ?? throw new InvalidOperationException("ID must not be empty");
             _console.Write($"Password for '{id}': ");
-            var password = ReadSecretFromConsole();
-            if (password is null)
-            {
-                _hostApplicationLifetime.StopApplication();
-                return null;
-            }
+            var password = await SecretConsole.ReadAsync(_console, cancellationToken);
 
             if (string.IsNullOrWhiteSpace(password))
             {
@@ -125,42 +108,6 @@ internal sealed class SecretInitializationWorker : BackgroundService
         return passwordDict;
     }
 
-    private string? ReadSecretFromConsole()
-    {
-        var sb = new StringBuilder();
-        while (true)
-        {
-            var key = _console.ReadKey(true);
-
-            if (key.Key == ConsoleKey.C && key.Modifiers.HasFlag(ConsoleModifiers.Control))
-            {
-                _console.WriteLine();
-                return null;
-            }
-
-            if (key.Key == ConsoleKey.Enter)
-            {
-                _console.WriteLine();
-                break;
-            }
-
-            if (key.Key is ConsoleKey.Backspace or ConsoleKey.Delete)
-            {
-                if (sb.Length <= 0)
-                {
-                    continue;
-                }
-
-                sb.Length--;
-                _console.Write("\b \b");
-            }
-            else if (!char.IsControl(key.KeyChar))
-            {
-                sb.Append(key.KeyChar);
-                _console.Write("*");
-            }
-        }
-
-        return sb.ToString();
-    }
+    private Task<string?> ReadLineAsync(CancellationToken cancellationToken) =>
+        Task.Run(_console.ReadLine, cancellationToken).WaitAsync(cancellationToken);
 }

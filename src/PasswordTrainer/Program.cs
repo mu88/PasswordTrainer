@@ -7,7 +7,7 @@ using PasswordTrainer;
 
 if (args.Contains("initialize-secrets", StringComparer.OrdinalIgnoreCase))
 {
-    await CliBootstrap.RunAsync(args);
+    Environment.ExitCode = await CliBootstrap.RunAsync(args);
     return;
 }
 
