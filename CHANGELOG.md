@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [versionize](https://github.com/versionize/versionize) for commit guidelines.
 
+<a name="2.1.0"></a>
+## [2.1.0](https://www.github.com/mu88/PasswordTrainer/releases/tag/2.1.0) (2026-12-26)
+
+### ✨ Features
+
+* add passwords to existing stores ([60f3379](https://www.github.com/mu88/PasswordTrainer/commit/60f3379627228bfc1bb59c433ad4cb14b369140e))
+
+### ♻️ Refactors
+
+* run initialization as a command ([7d2284d](https://www.github.com/mu88/PasswordTrainer/commit/7d2284d6a60b9a65fdd60b872fe76af9a9f12c8b))
+
+### 🔧 Chores
+
+* **deps:** update dependency nunit3testadapter to 6.4.0 ([c840e19](https://www.github.com/mu88/PasswordTrainer/commit/c840e197a9d5a4f7b1e6de7e0ccd489988dd3cfc))
+* **deps:** update mu88/common digest to aa44019 ([2e4f5b1](https://www.github.com/mu88/PasswordTrainer/commit/2e4f5b16e5b44dc96c17bd135bb819cb42048164))
+* **deps:** update mu88/common digest to d358113 ([3b12866](https://www.github.com/mu88/PasswordTrainer/commit/3b12866588aa772a1b720ad56a3c0c48a7454a05))
+
 <a name="2.0.3"></a>
 ## [2.0.3](https://www.github.com/mu88/PasswordTrainer/releases/tag/2.0.3) (2026-12-14)
 
